@@ -34,30 +34,38 @@
 *  POSSIBILITY OF SUCH DAMAGE.
 *********************************************************************/
 
-#include <boost/thread.hpp>
-
 #include <ros/ros.h>
 #include <pluginlib/class_list_macros.h>
 #include <nodelet/nodelet.h>
 
+#include "navsat_odom.h"
+
 /** @file
 
-    @brief ROS driver nodelet for IIDC-compatible IEEE 1394 digital cameras.
+    @brief ROS nodelet for generating odometry from navigation
+           satellite data.
 
 */
 
 namespace navsat_odom
 {
 
-  /** IEEE 1394 camera driver nodelet implementation. */
+  /** Navigation satellite odometry nodelet. */
   class NavSatOdomNodelet: public nodelet::Nodelet
   {
   public:
     NavSatOdomNodelet() {};
-    ~NavSatOdomNodelet() {};
+    ~NavSatOdomNodelet()
+    {
+      if (odom_)
+        odom_->shutdown();
+    };
 
   private:
     virtual void onInit();
+
+    /** navigation satellite odometry */
+    boost::shared_ptr<navsat_odom::NavSatOdom> odom_;
   };
 
   /** Nodelet initialization.
@@ -68,6 +76,8 @@ namespace navsat_odom
   {
     ros::NodeHandle priv_nh(getPrivateNodeHandle());
     ros::NodeHandle node(getNodeHandle());
+    odom_.reset(new NavSatOdom(node, priv_nh));
+    odom_->setup();
   }
 
 } // namespace navsat_odom
